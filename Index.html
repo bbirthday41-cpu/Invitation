@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Premium Trip Invite</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(-45deg,#16324f,#245a73,#2f7d7b,#1d3557);background-size:400% 400%;animation:bg 14s ease infinite}
+@keyframes bg{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.card{width:min(92vw,430px);background:rgba(255,255,255,.14);backdrop-filter:blur(16px);border-radius:24px;padding:24px;color:#fff;box-shadow:0 20px 45px rgba(0,0,0,.35);position:relative}
+.page{display:none}.page.active{display:block;animation:fade .35s}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}
+}
+.progress{margin-bottom:14px;opacity:.9}
+h2{margin-bottom:15px}
+input,select,button{width:100%;padding:14px;margin-top:12px;border:none;border-radius:14px;font-size:16px}
+button{font-weight:bold;cursor:pointer}
+.row{position:relative;height:65px}
+#yesBtn{position:absolute;left:0;width:47%}
+#noBtn{position:absolute;right:0;width:47%}
+.summary{line-height:1.9}
+.confetti{position:fixed;width:10px;height:14px;top:-20px;animation:fall 3s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+</style>
+</head>
+<body>
+<div class="card">
+<div class="progress" id="progress">Step 1 of 4</div>
+
+<section class="page active">
+<h2>What's your name?</h2>
+<input id="userName" placeholder="Enter your name">
+<button id="next1">Next</button>
+</section>
+
+<section class="page">
+<h2>Are you coming on the trip?</h2>
+<div class="row" id="row">
+<button id="yesBtn">✅ Yes</button>
+<button id="noBtn">❌ No</button>
+</div>
+</section>
+
+<section class="page">
+<h2>Choose the location</h2>
+<select id="location">
+<option>Kankeshwar</option>
+<option>Siddheshwar</option>
+</select>
+<button id="next2">Next</button>
+</section>
+
+<section class="page">
+<h2>When are you free?</h2>
+<input type="date" id="date">
+<input type="time" id="time">
+<button id="done">Done</button>
+</section>
+
+<section class="page">
+<h2>🎉 Trip Confirmed!</h2>
+<div id="summary" class="summary"></div>
+<p style="margin-top:15px">See you on the trip! 🚗🌄</p>
+</section>
+</div>
+
+<script>
+const pages=[...document.querySelectorAll('.page')];
+let step=0;
+function show(i){
+ pages[step].classList.remove('active');
+ step=i;
+ pages[step].classList.add('active');
+ document.getElementById('progress').textContent=i<4?`Step ${i+1} of 4`:'Completed';
+}
+document.getElementById('next1').addEventListener('click',()=>{
+ const n=document.getElementById('userName').value.trim();
+ if(!n){alert("Please enter your name.");return;}
+ show(1);
+});
+document.getElementById('yesBtn').addEventListener('click',()=>show(2));
+const no=document.getElementById('noBtn');
+const row=document.getElementById('row');
+function move(e){
+ e.preventDefault();
+ no.style.left=(Math.random()*(row.clientWidth-no.offsetWidth))+"px";
+ no.style.top=(Math.random()*(row.clientHeight-no.offsetHeight))+"px";
+}
+["pointerenter","mouseover","touchstart","click"].forEach(ev=>no.addEventListener(ev,move,{passive:false}));
+document.getElementById('next2').addEventListener('click',()=>show(3));
+
+document.getElementById('done').addEventListener('click',async()=>{
+ const payload={
+  name:document.getElementById('userName').value,
+  location:document.getElementById('location').value,
+  date:document.getElementById('date').value,
+  time:document.getElementById('time').value
+ };
+ if(confirm("Send your trip details to the organizer?")){
+   try{
+      await fetch("https://script.google.com/macros/s/AKfycbx5I_q79dfoYr8Zkscw3RWDI9Ets5GyqJQ95nq4tsk-uZEOO4kbTjvunz_0_bg7vIVa8w/exec",{
+        method:"POST",
+        redirect:"follow",
+        headers:{"Content-Type":"text/plain;charset=utf-8"},
+        body:JSON.stringify(payload)
+      });
+   }catch(err){
+      console.log(err);
+   }
+ }
+ document.getElementById('summary').innerHTML=
+ `<b>Name:</b> ${payload.name}<br>
+ <b>Location:</b> ${payload.location}<br>
+ <b>Date:</b> ${payload.date}<br>
+ <b>Time:</b> ${payload.time}`;
+ show(4);
+ for(let i=0;i<180;i++){
+   let c=document.createElement("div");
+   c.className="confetti";
+   c.style.left=Math.random()*100+"vw";
+   c.style.background=`hsl(${Math.random()*360},90%,60%)`;
+   c.style.animationDelay=Math.random()+"s";
+   document.body.appendChild(c);
+   setTimeout(()=>c.remove(),3500);
+ }
+});
+</script>
+</body>
+</html>
